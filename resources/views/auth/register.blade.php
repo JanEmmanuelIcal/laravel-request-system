@@ -4,6 +4,7 @@
         <p class="mt-1 text-sm text-slate-400">Register as a requester to submit service requests.</p>
     </div>
 
+    {{-- The server validates these fields and creates a requester account. --}}
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -45,7 +46,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
+            <a class="rounded-md text-sm font-medium text-cyan-300 transition hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 

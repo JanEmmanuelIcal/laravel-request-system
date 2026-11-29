@@ -2,38 +2,37 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceRequestController;
+use App\Models\ServiceRequest;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Build dashboard totals for the signed-in role and show its latest requests.
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
-    if ($user->is_admin) {
-        $counts = [
-            'total' => App\Models\ServiceRequest::count(),
-            'pending' => App\Models\ServiceRequest::where('status', 'pending')->count(),
-            'approved' => App\Models\ServiceRequest::where('status', 'approved')->count(),
-            'rejected' => App\Models\ServiceRequest::where('status', 'rejected')->count(),
-        ];
-        $recentRequests = App\Models\ServiceRequest::latest()->take(5)->get();
-    } else {
-        $counts = [
-            'total' => App\Models\ServiceRequest::where('user_id', $user->id)->count(),
-            'pending' => App\Models\ServiceRequest::where('user_id', $user->id)->where('status', 'pending')->count(),
-            'approved' => App\Models\ServiceRequest::where('user_id', $user->id)->where('status', 'approved')->count(),
-            'rejected' => App\Models\ServiceRequest::where('user_id', $user->id)->where('status', 'rejected')->count(),
-        ];
-        $recentRequests = App\Models\ServiceRequest::where('user_id', $user->id)->latest()->take(5)->get();
+    // Apply the role-based visibility rule once, then reuse it for every dashboard query.
+    $visibleRequests = ServiceRequest::query();
+    if (! $user->is_admin) {
+        $visibleRequests->where('user_id', $user->id);
     }
+
+    $counts = [
+        'total' => (clone $visibleRequests)->count(),
+        'pending' => (clone $visibleRequests)->where('status', 'pending')->count(),
+        'approved' => (clone $visibleRequests)->where('status', 'approved')->count(),
+        'rejected' => (clone $visibleRequests)->where('status', 'rejected')->count(),
+    ];
+
+    $recentRequests = (clone $visibleRequests)->latest()->take(5)->get();
 
     return view('dashboard', compact('counts', 'recentRequests'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Profile and request actions require an authenticated account.
 Route::middleware('auth')->group(function () {
-
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 

@@ -26,6 +26,7 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Rotate the session identifier to prevent session fixation after login.
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
@@ -38,6 +39,7 @@ class AuthenticatedSessionController extends Controller
     {
         Auth::guard('web')->logout();
 
+        // Invalidate the old session and CSRF token before redirecting away.
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();

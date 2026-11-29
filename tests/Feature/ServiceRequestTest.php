@@ -52,6 +52,32 @@ test('a student only sees their own requests in the request list', function () {
         ->assertDontSee($otherRequest->item_name);
 });
 
+test('a student dashboard counts only their own requests', function () {
+    $student = User::factory()->create();
+    makeServiceRequest($student);
+    makeServiceRequest(User::factory()->create(), 'Other student request');
+
+    $this->actingAs($student)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertViewHas('counts', function (array $counts) {
+            return $counts['total'] === 1 && $counts['pending'] === 1;
+        });
+});
+
+test('an administrator dashboard counts requests from all users', function () {
+    $administrator = User::factory()->create(['is_admin' => true]);
+    makeServiceRequest(User::factory()->create());
+    makeServiceRequest(User::factory()->create(), 'Another request');
+
+    $this->actingAs($administrator)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertViewHas('counts', function (array $counts) {
+            return $counts['total'] === 2 && $counts['pending'] === 2;
+        });
+});
+
 test('a student cannot update a request status', function () {
     $student = User::factory()->create();
     $request = makeServiceRequest($student);

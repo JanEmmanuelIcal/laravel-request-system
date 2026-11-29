@@ -9,9 +9,11 @@
 </head>
 <body class="bg-slate-950 text-white">
     <div class="relative min-h-screen overflow-hidden">
+        {{-- Decorative gradients and grid establish the landing page background. --}}
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(34,211,238,.18),transparent_28%),radial-gradient(circle_at_85%_20%,rgba(59,130,246,.18),transparent_28%),radial-gradient(circle_at_60%_90%,rgba(99,102,241,.16),transparent_30%)]"></div>
         <div class="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.2)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.2)_1px,transparent_1px)] [background-size:48px_48px]"></div>
 
+        {{-- Public links adapt to whether a visitor is already signed in. --}}
         <header class="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-8">
             <a href="/" class="flex items-center gap-3">
                 <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-lg font-black shadow-lg shadow-cyan-500/20">S</span>
@@ -28,6 +30,7 @@
         </header>
 
         <main class="relative z-10 mx-auto grid min-h-[calc(100vh-104px)] max-w-7xl items-center gap-14 px-6 pb-16 pt-8 lg:grid-cols-[1.1fr_.9fr] lg:px-8">
+            {{-- Explain the service and provide the primary sign-in/register actions. --}}
             <section>
                 <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm font-medium text-cyan-300">
                     <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
@@ -53,6 +56,7 @@
                 </div>
             </section>
 
+            {{-- Decorative preview demonstrates the request statuses without database data. --}}
             <section class="relative">
                 <div class="absolute -inset-8 rounded-full bg-blue-500/10 blur-3xl"></div>
                 <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl">

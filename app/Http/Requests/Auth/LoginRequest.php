@@ -40,9 +40,11 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        // Check the per-email-and-IP limit before trying the credentials.
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            // Count failed attempts so repeated guesses are temporarily blocked.
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -66,6 +68,7 @@ class LoginRequest extends FormRequest
 
         event(new Lockout($this));
 
+        // Tell the user when another login attempt will be allowed.
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
@@ -81,6 +84,7 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
+        // Include normalized email and IP so differently cased addresses share a limit.
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
     }
 }

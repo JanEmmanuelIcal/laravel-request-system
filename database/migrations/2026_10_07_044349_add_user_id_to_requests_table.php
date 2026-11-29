@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('requests', function (Blueprint $table) {
+            // Legacy requests may have no account; retain them if a user is deleted.
             $table->foreignId('user_id')
                 ->nullable()
                 ->after('id')

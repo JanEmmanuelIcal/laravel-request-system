@@ -28,6 +28,7 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
+        // Changing an email address requires verifying the new address again.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -48,6 +49,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // End the session before removing the authenticated account.
         Auth::logout();
 
         $user->delete();
