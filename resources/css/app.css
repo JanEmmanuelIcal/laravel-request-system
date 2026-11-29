@@ -2,15 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global page defaults and the Alpine.js hide-before-init helper. */
 @layer base {
-    body { @apply bg-slate-950 text-slate-100; }
+    html { scroll-behavior: smooth; }
+    body { @apply bg-slate-950 text-slate-100 antialiased; }
     [x-cloak] { display: none !important; }
+    ::selection { @apply bg-cyan-300/30 text-white; }
 }
 
+/* Shared surfaces, controls, and motion patterns used by the Blade views. */
 @layer components {
-    .surface-card { @apply rounded-2xl border border-white/10 bg-slate-900/80 shadow-xl shadow-black/20 backdrop-blur; }
+    .surface-card { @apply rounded-2xl border border-white/[0.08] bg-slate-900/75 shadow-xl shadow-black/20 backdrop-blur-xl; }
     .surface-light { @apply rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-950/10; }
-    .form-input { @apply block w-full rounded-xl border-slate-700 bg-slate-950/60 text-sm text-white shadow-sm placeholder:text-slate-500 focus:border-cyan-400 focus:ring-cyan-400; }
-    .primary-button { @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-950/30 transition hover:-translate-y-0.5 hover:from-cyan-400 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:opacity-50; }
-    .secondary-button { @apply inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:border-cyan-400/50 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-slate-950; }
+    .form-input { @apply block w-full rounded-xl border-white/10 bg-slate-950/70 text-sm text-white shadow-sm transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30; }
+    .primary-button { @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-950/30 transition duration-200 hover:-translate-y-0.5 hover:from-cyan-300 hover:to-blue-400 focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-50; }
+    .secondary-button { @apply inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-cyan-300/30 hover:bg-white/[0.08] hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-slate-950; }
+    .stat-card { @apply surface-card p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/20 hover:shadow-2xl hover:shadow-cyan-950/20; }
+    .page-enter > * { animation: rise-in 550ms both; }
+    .page-enter > *:nth-child(2) { animation-delay: 70ms; }
+    .page-enter > *:nth-child(3) { animation-delay: 140ms; }
+    .page-enter > *:nth-child(4) { animation-delay: 210ms; }
+    .nav-link-active { @apply border-cyan-300/20 bg-cyan-300/[0.08] text-cyan-200; }
+}
+
+/* A subtle entrance animation staggers major sections as a page loads. */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Respect the operating system setting for visitors who reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

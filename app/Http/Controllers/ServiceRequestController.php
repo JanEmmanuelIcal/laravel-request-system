@@ -3,15 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\ServiceRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ServiceRequestController extends Controller
 {
-    public function index()
+    /**
+     * Show administrators every request and requesters only their own.
+     */
+    public function index(): View
     {
         $user = auth()->user();
 
+        // The policy checks general access; this query applies the user's data scope.
         Gate::authorize('viewAny', ServiceRequest::class);
 
         if ($user->is_admin) {
@@ -25,14 +31,20 @@ class ServiceRequestController extends Controller
         return view('requests.index', compact('requests'));
     }
 
-    public function show(ServiceRequest $serviceRequest)
+    /**
+     * Show a request after its policy verifies ownership or administrator access.
+     */
+    public function show(ServiceRequest $serviceRequest): View
     {
         Gate::authorize('view', $serviceRequest);
 
         return view('requests.show', compact('serviceRequest'));
     }
 
-    public function store(Request $request)
+    /**
+     * Validate and save a new request using identity details from the signed-in user.
+     */
+    public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', ServiceRequest::class);
 
@@ -44,6 +56,7 @@ class ServiceRequestController extends Controller
 
         $user = auth()->user();
 
+        // Do not accept ownership, requester identity, or initial status from the form.
         $serviceRequest = new ServiceRequest;
 
         $serviceRequest->user_id = $user->id;
@@ -61,7 +74,10 @@ class ServiceRequestController extends Controller
             ->with('success', 'Request created successfully.');
     }
 
-    public function updateStatus(Request $request, ServiceRequest $serviceRequest)
+    /**
+     * Allow authorized reviewers to set a request to one of the supported statuses.
+     */
+    public function updateStatus(Request $request, ServiceRequest $serviceRequest): RedirectResponse
     {
         Gate::authorize('updateStatus', $serviceRequest);
 
